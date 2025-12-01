@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="description"
-        content="Semantic Image Synthesis with Unconditional Generator">
-  <meta name="keywords" content="Semantic Image Synthesis, GAN, SIS with Unconditional G">
+        content="Balanced Conic Rectified Flow">
+  <meta name="keywords" content="Rectified Flow, Reflow, Conic Reflow, Generative Modeling">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SIS with Unconditional Generator</title>
+  <title>Balanced Conic Rectified Flow</title>
 
   <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro"
         rel="stylesheet">
@@ -18,13 +18,26 @@
   <link rel="stylesheet"
         href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
   <link rel="stylesheet" href="./static/css/index.css">
-  <!-- <link rel="icon" href="./static/images/favicon.svg"> -->
 
   <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
   <script defer src="./static/js/fontawesome.all.min.js"></script>
   <script src="./static/js/bulma-carousel.min.js"></script>
   <script src="./static/js/bulma-slider.min.js"></script>
   <script src="./static/js/index.js"></script>
+
+  <!-- MathJax -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']]
+        // displayMath: default: [['$$','$$'], ['\\[','\\]']]
+      },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script id="MathJax-script" async
+    src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+  </script>
 </head>
 <body>
 
@@ -36,7 +49,7 @@
           <h1 class="title is-1 publication-title">Balanced Conic Rectified Flow</h1>
           <div class="is-size-5 publication-authors">
             <span class="author-block">
-              Shinseong Kim</a><sup></sup>,</span>
+              Shin Seong Kim</a><sup></sup>,</span>
             <span class="author-block">
               Mingi Kwon</a><sup></sup>,</span>
             <span class="author-block">
@@ -46,326 +59,915 @@
           </div>
 
           <div class="is-size-5 publication-authors">
-            <span class="author-block"><sup></sup>Yonsei University,</span>
+            <span class="author-block"><sup></sup>Yonsei University</span>
           </div>
-
           <div class="column has-text-centered">
             <div class="publication-links">
-              <!-- PDF Link. -->
+          
+              <!-- Paper -->
               <span class="link-block">
-                <a href="https://arxiv.org/abs/2402.14395"
-                  class="external-link button is-normal is-rounded custom-button-color">
+                <a href="https://arxiv.org/abs/2510.25229"
+                   class="external-link button is-normal is-rounded custom-button-color">
                   <span class="icon">
                       <i class="fas fa-file-pdf"></i>
                   </span>
                   <span>Paper</span>
                 </a>
               </span>
+          
+              <!-- Project Page -->
+              <span class="link-block" style="margin-left: 10px;">
+                <a href="https://github.com/GrainSack/Balanced-Conic-Rectified-Flow"
+                   class="external-link button is-normal is-rounded custom-button-color">
+                  <span class="icon">
+                      <i class="fas fa-globe"></i>
+                  </span>
+                  <span>Project Page</span>
+                </a>
+              </span>
+          
             </div>
           </div>
+          
+          <p class="is-size-5" style="margin-top: 15px;">
+            <b>Balanced Conic Rectified Flow</b> mitigates distribution drift in standard reflow by
+            combining real-data inversions and conic noise interpolation, achieving straighter flows
+            and better generation quality with significantly fewer fake samples.
+          </p>
+
         </div>
       </div>
     </div>
   </div>
 </section>
 
+<!-- ====================== ABSTRACT ====================== -->
 <section class="section">
   <div class="container is-max-desktop">
     <h2 class="title is-4" style="margin-bottom: -10px; color: #012b62ca;">Abstract</h2>
     <hr class="thick-line">
-      <p>
-        Rectified flow is a generative model that learns smooth transport mappings between two distributions through an ordinary differential equation (ODE). 
-        The model learns a straight ODE by reflow steps which iteratively update the supervisory flow. It allows for a relatively simple and efficient generation of high-quality images. However, rectified flow still faces several challenges. 
-        1) The reflow process is slow because it requires a large number of generated pairs to model the target distribution. 
-        2) It is well known that the use of suboptimal fake samples in reflow can lead to performance degradation of the learned flow model. This issue is further exacerbated by error accumulation across reflow steps and model collapse in denoising autoencoder models caused by self-consuming training. In this work, we go one step further and empirically demonstrate that the reflow process causes the learned model to drift away from the target distribution, which in turn leads to a growing discrepancy in reconstruction error between fake and real images. We reveal the drift problem and design a new reflow step, namely the \textit{conic reflow}. It supervises the model by the inversions of real data points through the previously learned model and its interpolation with random initial points. Our conic reflow leads to multiple advantages. 1) It keeps the ODE paths toward real samples, evaluated by reconstruction. 2) We use only a small number of generated samples instead of large generated samples, 600K and 4M, respectively. 
-        3) The learned model generates images with higher quality evaluated by FID, IS, and Recall. 4) The learned flow is more straight than others, evaluated by curvature. We achieve much lower FID in both one-step and full-step generation in CIFAR-10. The conic reflow generalizes to various datasets such as LSUN Bedroom and ImageNet.
-        
-      </p>
-    </div>
+    <p>
+      Rectified flow is a generative model that learns smooth transport mappings between two distributions through an ordinary differential equation (ODE). 
+      The model learns a straight ODE by reflow steps which iteratively update the supervisory flow. It allows for a relatively simple and efficient generation of high-quality images. However, rectified flow still faces several challenges. 
+      1) The reflow process is slow because it requires a large number of generated pairs to model the target distribution. 
+      2) It is well known that the use of suboptimal fake samples in reflow can lead to performance degradation of the learned flow model. This issue is further exacerbated by error accumulation across reflow steps and model collapse in denoising autoencoder models caused by self-consuming training. In this work, we go one step further and empirically demonstrate that the reflow process causes the learned model to drift away from the target distribution, which in turn leads to a growing discrepancy in reconstruction error between fake and real images. We reveal the drift problem and design a new reflow step, namely the \textit{conic reflow}. It supervises the model by the inversions of real data points through the previously learned model and its interpolation with random initial points. Our conic reflow leads to multiple advantages. 1) It keeps the ODE paths toward real samples, evaluated by reconstruction. 2) We use only a small number of generated samples instead of large generated samples, 600K and 4M, respectively. 
+      3) The learned model generates images with higher quality evaluated by FID, IS, and Recall. 4) The learned flow is more straight than others, evaluated by curvature. We achieve much lower FID in both one-step and full-step generation in CIFAR-10. The conic reflow generalizes to various datasets such as LSUN Bedroom and ImageNet.
+    </p>
   </div>
 </section>
 
 <style>
   .thick-line {
     border: 0;
-    height: 4px; /* Adjust the thickness as needed */
+    height: 4px;
     background: #012b62ca;
-    margin: 20px 0; /* Adjust the margin as needed */
+    margin: 20px 0;
   }
-</style>
-<style>
   .paragraph-background {
-    background-color: #f0f0f0; /* Change the background color as needed */
-    padding: 20px; /* Add padding for better visual appeal, adjust as needed */
+    background-color: #f0f0f0;
+    padding: 20px;
   }
-</style>
-<style>
   .custom-button-color {
     background-color: #012b62ca;
-    color: #fff; /* Set text color to white or another contrasting color */
+    color: #fff;
   }
 </style>
-
-
-<!-- Motivation -->
 <section class="section">
   <div class="container is-max-desktop">
     <h2 class="title is-4" style="margin-bottom: -10px; color: #012b62ca;">Motivation</h2>
     <hr class="thick-line">
-    <div class="columns">
-      <div class="column">
-        <div class="content">
-          <p>
-            reflow process.
-          </p>
-          <!-- Adjust the width of the image by adding a style attribute -->
-          <img src="./static/images_ours/reflow_process.png"
-              class="interpolation-image"
-              alt="Interpolate start reference image."
-              style="max-width: 100%; height: auto;"/>
-        </div>
-      </div>
-      <!-- Add a dividing line between the two columns -->
-      <div class="column" style="border-left: 1px solid #012b62ca; padding-left: 20px;">
-        <div class="columns is-centered">
-          <div class="column content">
-            <p style="margin-bottom: 50px;">
-              Feature maps have spatial semantics that can create a semantic mask by clustering feature maps.
-              We use a proxy mask as a paired annotation.
-            </p>
-            <!-- Adjust the width of the image by adding a style attribute -->
-            <img src="./static/images_ours/motivation_1.png"
-                class="interpolation-image"
-                alt="Interpolate start reference image."
-                style="max-width: 100%; height: auto;"/>
-            <img src="./static/images_ours/motivation_2.png"
-                class="interpolation-image"
-                alt="Interpolate start reference image."
-                style="max-width: 100%; height: auto;"/>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
 
+<div class="columns vertical_center"
+     style="margin-top: 15px; max-width: 900px; margin-left: auto; margin-right: auto;">
+
+  <!-- LEFT: Drift + Two-moons -->
+  <div class="column is-6" style="padding-right: 25px;">
+    <h4 class="title is-6" style="color: #012b62ca;">Standard Reflow Causes Distribution Drift</h4>
+
+    <img src="./static/images_ours/motivation_1.png"
+         alt="High-level illustration of distribution drift"
+         style="width: 100%; height: auto; margin-top: 10px;"/>
+
+    <p style="margin-top: 10px; text-align: justify;">
+      In standard reflow, the model is trained only with its own generated pairs
+      \((X_0^\text{fake}, X_1^\text{fake})\).
+      As reflow steps accumulate, these synthetic pairs begin to dominate supervision,
+      causing the model to <b>gradually drift away</b> from the real data distribution.
+      Eventually, the learned trajectories are pulled toward regions populated by fake
+      samples, diverging from the true target distribution.
+    </p>
+
+    <figure style="margin-top: 18px; text-align: center;">
+      <img src="./static/images_ours/twomoons.png"
+           alt="Two-moons toy dataset comparison"
+           style="width: 100%; height: auto;"/>
+      <figcaption style="font-size: 0.9em; margin-top: 5px;">
+        Two-moons experiment: real data (blue) vs. fake samples (yellow) across reflow steps.
+      </figcaption>
+    </figure>
+
+    <p style="margin-top: 10px; text-align: justify;">
+      Initially, fake samples roughly follow the true two-moon distribution. But as reflow
+      progresses, they drift further away and eventually collapse into incorrect regions.
+      This clearly visualizes the <b>distribution drift</b> inherent in standard reflow.
+    </p>
+  </div>
+
+  <!-- RIGHT: KLD + Recon Gap -->
+  <div class="column is-6" style="padding-left: 25px; border-left: 1px solid #012b62ca;">
+
+    <h4 class="title is-6" style="color: #012b62ca;">KL Divergence and Reconstruction Error Gap</h4>
+
+    <figure style="margin-top: 10px; text-align: center;">
+      <img src="./static/images_ours/kld.png"
+           alt="KL divergence over reflow steps"
+           style="width: 100%; height: auto;"/>
+      <figcaption style="font-size: 0.9em; margin-top: 5px;">
+        KL divergence increases steadily as fake samples drift further from the real distribution.
+      </figcaption>
+    </figure>
+
+    <p style="margin-top: 10px; text-align: justify;">
+      Quantitatively, the <b>KL divergence</b> between fake and real distributions
+      increases at each reflow step.
+      Once the flow starts drifting toward synthetic regions, repeated reflow only reinforces
+      the deviation instead of correcting it.
+    </p>
+
+    <h4 class="title is-6" style="color: #012b62ca; margin-top: 20px;">
+      Reconstruction Error Gap between Real and Fake Samples
+    </h4>
+
+    <figure style="margin-top: 5px; text-align: center;">
+      <img src="./static/images_ours/motivation_2.png"
+           alt="Reconstruction error gap visualization"
+           style="width: 90%; height: auto;"/>
+    </figure>
+
+    <p style="margin-top: 10px; text-align: justify;">
+      Reconstruction and perturbed reconstruction errors reveal an additional imbalance:
+      fake images are reconstructed with very small errors, while real images exhibit
+      significantly larger errors, and this discrepancy widens as reflow progresses.
+      This <b>real–fake reconstruction gap</b> indicates that the learned flow is becoming
+      biased toward its own generations and drifting away from the real data manifold.
+    </p>
+
+  </div>
+
+</div>
+
+
+<!-- ====================== PROPOSED METHOD ====================== -->
 <section class="section">
   <div class="container is-max-desktop">
     <h2 class="title is-4" style="margin-bottom: -10px; color: #012b62ca;">Proposed Method</h2>
     <hr class="thick-line">
-    <p style="margin-bottom: 20px;">
-      We introduce a novel method for semantic image synthesis: rearranging feature maps of a pretrained unconditional generator according to given semantic masks. 
-      We break down our problem into two sub-problems to accomplish our objectives: rearranging and preparing supervision for the rearrangement.  
+
+    <h4 class="title is-5" style="color: #012b62ca;">Balanced Conic Rectified Flow (Ours)</h4>
+
+    <img src="./static/images_ours/methods1.png"
+      class="interpolation-image"
+      alt="Conic reflow illustration"
+      style="max-width: 100%; height: auto;"/>
+
+    <p style="margin-top: 15px; text-align: justify;">
+      Our method, <b>Balanced Conic Rectified Flow</b>, augments the standard reflow procedure
+      by introducing <b>conic supervision around real data</b> while still leveraging
+      <b>fake pairs</b> from the original rectified flow.
+      The key idea is to start from <em>numerically inverted real samples</em> and expand their
+      influence to a local conic neighborhood in the noise space using spherical linear interpolation (Slerp),
+      then balance this real-pair supervision with standard fake-pair reflow.
     </p>
-    <p style="margin-bottom: 20px;">
-      First, we design a rearranger that produces output feature maps according to input conditions by rearranging feature maps through an attention mechanism. 
+
+    <p style="text-align: justify;">
+      Given a real image \(x_1 \sim \pi_1\), we first compute its reverse noise
+      (inverse initial point) via the current flow model:
     </p>
-    <p style="margin-bottom: 40px;">
-      Second, we prepare randomly generated samples, their feature maps, and spatial clustering. 
-      The rearranger learns to rearrange the feature maps of one sample to match the semantic spatial arrangement of the other sample. 
-      However, a semantic gap may arise when the generator receives an input mask. 
-      This gap is due to the discrepancy between the input segmentation mask and the proxy mask. 
-      The proxy masks are the arrangement of feature maps derived from the feature maps in the generator through simple clustering. 
-      We solve this perception difference by training a semantic mapper to convert an input mask to a proxy mask.
+    <p style="text-align:center;">
+      $$Z_{0,R} = v_\theta^{-1}(x_1).$$
     </p>
-    <div class="columns">
-      <div class="column">
-        <div class="content">
-          <h4 class="title is-6" style="color: #012b62ca;">Rearranger</h4>
-          <!-- Adjust the width of the image by adding a style attribute -->
-          <img src="./static/images_ours/methods1.png"
-              class="interpolation-image"
-              alt="Interpolate start reference image."
-              style="max-width: 100%; height: auto;"/>
-        </div>
-      </div>
-      <!-- Add a dividing line between the two columns -->
-      <div class="column" style="border-left: 1px solid #012b62ca; padding-left: 20px;">
-        <h4 class="title is-6" style="color: #012b62ca;">Semantic Mapper</h4>
-        <div class="columns is-centered">
-          <div class="column content">
-            <p style="margin-bottom: 30px;">
-            </p>
-            <!-- Adjust the width of the image by adding a style attribute -->
-            <img src="./static/images_ours/mapper.png"
-                class="interpolation-image"
-                alt="Interpolate start reference image."
-                style="max-width: 100%; height: auto;"/>
-          </div>
-        </div>
-      </div>
-    </div>
+
+    <p style="text-align: justify;">
+      To cover a neighborhood of \(Z_{0,R}\) on the Gaussian hypersphere, we draw a random
+      noise vector \(\epsilon \sim \mathcal{N}(0, I)\) and apply spherical linear
+      interpolation (Slerp) with interpolation ratio \(\zeta \in [0, 1]\):
+    </p>
+    <p style="text-align:center;">
+      $$\operatorname{Slerp}(Z_{0,R}, \epsilon; \zeta)
+        =
+        \frac{\sin((1 - \zeta)\,\varphi)}{\sin \varphi}\, Z_{0,R}
+        +
+        \frac{\sin(\zeta \,\varphi)}{\sin \varphi}\, \epsilon,$$
+    </p>
+    <p style="text-align:center;">
+      $$\varphi = \arccos\big( Z_{0,R} \cdot \epsilon \big).$$
+    </p>
+
+    <p style="text-align: justify;">
+      Using this Slerp interpolation, we define a <b>conic inverse path</b> from the real sample
+      \(x_1\) for each time \(t \in [0, 1]\):
+    </p>
+    <p style="text-align:center;">
+      $$\text{Conic}(x_1, \epsilon, \zeta, t)
+        =
+        t\,x_1 + (1 - t)\,\operatorname{Slerp}(Z_{0,R}, \epsilon; \zeta),$$
+    </p>
+    <p style="text-align: justify;">
+      so that the trajectory linearly interpolates between the perturbed inverse
+      \(\operatorname{Slerp}(Z_{0,R}, \epsilon; \zeta)\) and the real sample \(x_1\).
+      Over multiple samples of \(\epsilon\) and \(\zeta\), these paths form a <b>cone</b>
+      around each real data point in noise space, hence the name <b>conic reflow</b>.
+    </p>
+
+    <p style="text-align: justify;">
+      For a conic real pair, the ideal velocity is given by the difference between the
+      endpoint and the (perturbed) starting point,
+    </p>
+    <p style="text-align:center;">
+      $$u_\text{real}(x_1, \epsilon, \zeta)
+        =
+        x_1 - \operatorname{Slerp}(Z_{0,R}, \epsilon; \zeta),$$
+    </p>
+    <p style="text-align: justify;">
+      and the conic reflow objective minimizes the squared error between this target vector
+      and the model velocity along the conic path:
+    </p>
+    <p style="text-align:center;">
+      $$\mathcal{L}_\text{real}(\theta)
+        =
+        \mathbb{E}_{x_1, \epsilon, \zeta, t}
+        \Big[
+          \big\|
+            x_1 - \operatorname{Slerp}(Z_{0,R}, \epsilon; \zeta)
+            - v_\theta\big(\text{Conic}(x_1, \epsilon, \zeta, t),\, t\big)
+          \big\|^2
+        \Big],$$
+    </p>
+    <p style="text-align: justify;">
+      where \(t \sim \exp([0, 1])\), \(\zeta\) follows a dedicated
+      <b>Slerp schedule</b>, and the time weighting function \(w_t\) is set to 1 by default.
+      Slerp preserves vector norms on the Gaussian hypersphere and produces smooth semantic
+      transitions, acting as a <b>geometry-aware regularizer</b> that improves the alignment
+      between numerically inverted real samples and the true data manifold. This localized,
+      perturbation-based supervision around real data is also consistent with adversarial
+      robustness and reconstruction-based regularization strategies in inverse problems.
+    </p>
+
+    <p style="margin-top: 15px; text-align: justify;">
+      At the same time, we retain the <b>original reflow</b> on fake pairs to supervise the
+      broader domain. Let \((Z_{0,F}, Z_{1,F})\) be a fake pair produced by the previous
+      reflow step, and
+    </p>
+    <p style="text-align:center;">
+      $$Z_{t,F} = (1 - t)\,Z_{0,F} + t\,Z_{1,F}, \quad t \sim \exp([0, 1]).$$
+    </p>
+    <p style="text-align: justify;">
+      The fake-pair loss is identical to the standard rectified flow objective:
+    </p>
+    <p style="text-align:center;">
+      $$\mathcal{L}_\text{fake}(\theta)
+        =
+        \mathbb{E}_{Z_{0,F}, Z_{1,F}, t}
+        \Big[
+          \big\|
+            Z_{1,F} - Z_{0,F} - v_\theta(Z_{t,F}, t)
+          \big\|^2
+        \Big].$$
+    </p>
+
+    <p style="text-align: justify;">
+      In practice, each mini-batch contains an index set \(\mathcal{U}_\text{real}\) for real
+      conic pairs and \(\mathcal{U}_\text{fake}\) for fake pairs, with
+      \(\mathcal{U}_\text{real} \cup \mathcal{U}_\text{fake} = \mathcal{N}\).
+      We define indicator functions
+      \(\chi_\text{real}(i) = 1\) if \(i \in \mathcal{U}_\text{real}\) and 0 otherwise,
+      and similarly \(\chi_\text{fake}(i) = 1\) if \(i \in \mathcal{U}_\text{fake}\).
+      Our full training objective can then be expressed as
+    </p>
+    <p style="text-align:center;">
+      $$\min_\theta
+        \int_0^1
+        \mathbb{E}
+        \Big[
+          \chi_\text{fake}\,
+          \big\|
+            \dot{Z}_{t,F} - v_\theta(Z_{t,F}, t)
+          \big\|^2
+          +
+          \chi_\text{real}\,
+          \big\|
+            x_1 - \operatorname{Slerp}(Z_{0,R}, \epsilon; \zeta)
+            - v_\theta\big(\text{Conic}(x_1, \epsilon, \zeta, t), t\big)
+          \big\|^2
+        \Big]\, dt.$$
+    </p>
+
+    <p style="text-align: justify;">
+      Equivalently, this can be viewed as a <b>balanced combination</b> of fake-pair reflow
+      and conic real-pair reflow, where the relative proportions of
+      \(\mathcal{U}_\text{real}\) and \(\mathcal{U}_\text{fake}\) control the
+      trade-off between <b>trajectory straightening</b> (via fake pairs) and
+      <b>real-data anchoring</b> (via conic real pairs).
+      This balanced conic rectified flow simultaneously:
+      <b>(i)</b> mitigates distribution drift by centering supervision around real samples,
+      <b>(ii)</b> maintains coverage of the full domain through fake pairs, and
+      <b>(iii)</b> improves stability and continuity of the learned vector field in the
+      neighborhood of the data manifold.
+    </p>
+
   </div>
 </section>
 
+<!-- ====================== ZETA MAX + NOISE SCHEDULING ====================== -->
 <section class="section">
   <div class="container is-max-desktop">
-    <h2 class="title is-4" style="margin-bottom: -10px; color: #012b62ca;">Inference</h2>
+
+    <h2 class="title is-4" style="margin-bottom: -10px; color: #012b62ca;">
+      Maximum Perturbation Magnitude and Noise Scheduling
+    </h2>
     <hr class="thick-line">
-    <div class="columns vertical_center">
-      <div class="column is-two-sixths">
-        <div class="columns">
-          <div class="column">
-            <figure>
-              <video poster="" autoplay controls muted loop playsinline height="100%">
-                  <source src="./static/videos_ours/inference.mp4"
-                          type="video/mp4">
-                </video>
-            </figure>
-          </div>
-        </div>
-      </div>
-    </div>
+
+    <!-- zeta max -->
+    <h4 class="title is-5" style="color: #012b62ca;">Maximum Perturbation Magnitude \( \zeta_{\max} \)</h4>
+
+    <p style="text-align: justify;">
+      The perturbation strength in Slerp interpolation is governed by the ratio \( \zeta \in [0,1] \).
+      However, applying excessively large perturbations may push the perturbed inverse
+      far away from the region where the reverse noise remains consistent with the real data manifold.
+      To avoid instability, we determine an upper bound \( \zeta_{\max} \) using
+      <b>perturbed reconstruction behaviors of real and fake samples</b>.
+    </p>
+
+    <p style="text-align: justify;">
+      As \( \zeta \) increases, real images experience a significantly larger reconstruction degradation
+      compared to fake samples. When this discrepancy grows too rapidly, the perturbation no longer
+      provides stable or meaningful supervision. Therefore, we select \( \zeta_{\max} \) as the
+      largest perturbation level that keeps this behavior well-controlled, ensuring stable
+      conic supervision around each real data point.
+    </p>
+
+    <figure style="margin-top: 20px; text-align: center;">
+      <img src="./static/images_ours/zeta_max_2.png"
+           alt="Determining zeta max from perturbed reconstruction behavior"
+           style="width: 85%; height: auto;"/>
+      <figcaption style="font-size: 0.9em; margin-top: 5px;">
+        Determining \( \zeta_{\max} \) by monitoring how perturbed reconstruction errors change for real and fake samples.
+      </figcaption>
+    </figure>
+
+    <!-- Noise scheduling -->
+    <h4 class="title is-5" style="margin-top: 35px; color: #012b62ca;">Noise Scheduling for Conic Reflow</h4>
+
+    <p style="text-align: justify;">
+      Instead of sampling the perturbation ratio \( \zeta \) uniformly, Balanced Conic Reflow
+      uses a <b>Slerp noise schedule</b> that gradually reduces the perturbation level over the course
+      of training. This design mirrors the intuition behind classical diffusion models:
+      begin with broader noise to encourage exploration, and progressively reduce noise to refine
+      alignment with the real data manifold.
+    </p>
+
+    <p style="text-align: justify;">
+      For a single conic path, the perturbation schedule follows a smooth, decreasing curve that
+      starts at \( \zeta_{\max} \) at the beginning of training \((t'=1)\) and approaches zero
+      by the end \((t'=0)\):
+    </p>
+
+    <p style="text-align:center; font-size: 0.95em;">
+      \( \zeta(t') = \zeta_{\max} \cdot \frac{2 t'^2}{\,1 + t'^2\,}, \qquad t' \in [0, 1]. \)
+    </p>
+
+    <p style="text-align: justify;">
+      This ensures that early training emphasizes robustness around real inversions using stronger noise,
+      while later stages focus on precise geometric alignment near the true data manifold.
+    </p>
+
+    <figure style="margin-top: 20px; text-align: center;">
+      <img src="./static/images_ours/zeta_schedule.png"
+           alt="Slerp noise schedules for conic reflow"
+           style="width: 90%; height: auto;"/>
+      <figcaption style="font-size: 0.9em; margin-top: 5px;">
+        (a) Slerp noise schedule for a single conic reflow.  
+        (b) Total Slerp scheduling when periodically refreshing real sample pairs during training.
+      </figcaption>
+    </figure>
+
+    <p style="text-align: justify; margin-top: 20px;">
+      During training, we periodically refresh the real sample pairs used for conic supervision.
+      When these refresh cycles occur multiple times (e.g., every 2K steps in a 220K-step run),
+      we further apply a <b>global noise pattern</b> across the entire training trajectory.
+    </p>
+
+    <p style="text-align:center; font-size: 0.95em;">
+      \([K,\, K{-}1,\, \dots,\, 1,\, 2,\, \dots,\, K]\)
+    </p>
+
+    <p style="text-align: justify;">
+      This pattern assigns the smallest noise level to the outermost stages of training and
+      the largest perturbation to the midpoint. As a result, the global schedule forms a
+      <b>linearly increasing noise phase</b> in the first half of training and a
+      <b>symmetrically decreasing phase</b> in the second half.
+    </p>
+
+    <p style="text-align: justify;">
+      Together, the single-conic schedule and the global noise pattern ensure that the model
+      begins with wide-range exploration and transitions smoothly toward precise, real-data-focused
+      refinement—resulting in a more stable and accurate learned flow.
+    </p>
+
+  </div>
 </section>
 
 
+
+
+<!-- ====================== CURVATURE & IVD DEFINITIONS ====================== -->
 <section class="section">
   <div class="container is-max-desktop">
-    <h2 class="title is-4" style="margin-bottom: -10px; color: #012b62ca;">Comparison with Competitors</h2>
+
+    <h2 class="title is-4" style="margin-bottom: -10px; color: #012b62ca;">Curvature and Initial Velocity Delta (IVD)</h2>
     <hr class="thick-line">
-    <h3 class="title is-5" style="color: #012b62ca;">Qualitative Comparison with a Few-shot Method</h3>
-    <div class="columns vertical_center">
+
+    <h3 class="title is-5" style="color: #012b62ca;">Measuring Trajectory Straightness</h3>
+
+    <p style="text-align: justify;">
+      A key goal of rectified flow is to learn <b>straight ODE trajectories</b> that connect noise and real images.
+      To quantify how straight these trajectories are, we measure two complementary metrics:
+      <b>curvature</b> and <b>Initial Velocity Delta (IVD)</b>.
+    </p>
+
+    <!-- Curvature -->
+    <p style="text-align: justify; margin-top: 20px;">
+      <b>Curvature</b> captures the overall deviation of the solution trajectory from a straight line.
+      Lower curvature indicates that the learned flow produces smoother and more linear paths.
+    </p>
+
+    <figure style="margin-top: 10px; text-align: center;">
+      <img src="./static/images_ours/curvature_eq.png"
+           alt="Curvature equation"
+           style="width: 35%; height: auto;"/>
+    </figure>
+
+    <!-- IVD -->
+    <p style="text-align: justify; margin-top: 25px;">
+      While curvature evaluates global path shape, it does not reveal how accurately the model predicts
+      the <b>initial direction</b> of the trajectory.
+      To evaluate one-step quality, we use <b>Initial Velocity Delta (IVD)</b>, which compares the model’s
+      predicted initial velocity with the ideal displacement toward the data sample.
+    </p>
+
+    <figure style="margin-top: 10px; text-align: center;">
+      <img src="./static/images_ours/ivd_eq.png"
+           alt="IVD equation"
+           style="width: 35%; height: auto;"/>
+    </figure>
+
+    <p style="text-align: justify; margin-top: 20px;">
+      In summary, curvature tells us how straight the full trajectory is, while IVD reveals whether
+      the flow already moves in the correct direction at the very beginning. A good rectified flow model
+      must achieve low values in both metrics to enable high-quality one-step and few-step sampling.
+    </p>
+
+  </div>
+</section>
+
+
+<!-- ====================== GENERATION QUALITY ====================== -->
+<section class="section">
+  <div class="container is-max-desktop">
+    <h2 class="title is-4" style="margin-bottom: -10px; color: #012b62ca;">Generation Quality</h2>
+    <hr class="thick-line">
+
+<!-- ====================== CIFAR-10 ====================== -->
+<h3 class="title is-4" style="color: #012b62ca; margin-top: 25px;">CIFAR-10</h3>
+<hr style="border-top: 1px solid #d0d0d0; margin-top: 5px; margin-bottom: 20px;">
+
+<p style="text-align: justify;">
+  On CIFAR-10, <b>Balanced Conic Rectified Flow</b> consistently improves FID,
+  Inception Score, and overall sample quality across all sampling regimes —
+  one-step, few-step, and full-step generation.
+  The method produces higher-quality samples at every step while requiring far fewer synthetic pairs.
+</p>
+
+<p style="text-align: justify;">
+  Our approach also remains effective when applied to stronger baselines such as Rectified++,
+  improving generation quality even when using substantially fewer fake pairs.
+  This demonstrates that conic supervision with refreshed real-data inversions
+  transfers well to different reflow-based models.
+</p>
+
+<!-- CIFAR-10 figures -->
+<div class="columns is-centered vertical_center" style="margin-top: 15px;">
+  <div class="column has-text-centered">
+    <figure>
+      <img src="./static/images_ours/table_1.png" style="width: 80%; height: auto; margin-left:auto; margin-right:auto;"
+           alt="CIFAR-10 quantitative"/>
+    </figure>
+  </div>
+  <div class="column has-text-centered">
+    <figure>
+      <img src="./static/images_ours/quality_compare_2.png" style="width: 90%; height: auto; margin-left:auto; margin-right:auto;"
+           alt="CIFAR-10 step-wise quality"/>
+    </figure>
+  </div>
+</div>
+
+
+<h4 class="title is-5" style="color: #012b62ca; margin-top: 35px;">Precision & Recall</h4>
+
+<p style="text-align: justify;">
+  Precision and recall show that full-step sampling behaves similarly between both models,
+  but one-step sampling reveals a clear difference: while precision remains nearly identical,
+  Balanced Conic Reflow achieves noticeably higher recall.
+  This indicates that the model covers the real data distribution more broadly without sacrificing accuracy.
+</p>
+
+<div class="columns is-centered" style="margin-top: 15px;">
+  <div class="column is-two-thirds has-text-centered">
+    <figure>
+      <img src="./static/images_ours/precision_recall_cifar10.png"
+           style="width: 70%; height: auto; margin-left:auto; margin-right:auto;"
+           alt="CIFAR-10 precision recall"/>
+    </figure>
+  </div>
+</div>
+
+
+<h4 class="title is-5" style="color: #012b62ca; margin-top: 35px;">
+  Reconstruction & Perturbed Reconstruction
+</h4>
+
+<p style="text-align: justify;">
+  Standard reflow gradually drifts away from real data, creating a widening reconstruction error gap
+  between real and fake images.
+  Balanced Conic Reflow mitigates this issue by refreshing real-pair supervision with Slerp perturbations,
+  which progressively narrows the gap and stabilizes the learned velocity field around real images.
+</p>
+
+<div class="columns is-centered vertical_center" style="margin-top: 15px;">
+  <div class="column is-two-thirds has-text-centered">
+    <figure>
+      <img src="./static/images_ours/recon_p_recon_cifar10.png"
+           style="width: 100%; height: auto; margin-left:auto; margin-right:auto;"
+           alt="CIFAR-10 reconstruction & perturbed reconstruction"/>
+    </figure>
+  </div>
+</div>
+
+<ul style="margin-left: 20px;">
+  <li><b>Reduced reconstruction gap</b>, preventing overfitting to synthetic samples.</li>
+  <li><b>Lower perturbed reconstruction error</b>, indicating more robust local geometry around real data.</li>
+</ul>
+
+
+
+
+
+<!-- ====================== IMAGENET ====================== -->
+<h3 class="title is-4" style="color: #012b62ca; margin-top: 50px;">ImageNet 64×64</h3>
+<hr style="border-top: 1px solid #d0d0d0; margin-top: 5px; margin-bottom: 20px;">
+
+<p style="text-align: justify;">
+  On the more complex and multimodal ImageNet 64×64 dataset,
+  Balanced Conic Rectified Flow continues to improve generation quality,
+  achieving lower FID and higher recall while maintaining strong Inception Scores.
+  Even a moderate number of real-pair inversions effectively counteracts distribution drift
+  and improves coverage of the true distribution.
+</p>
+
+<div class="columns is-centered" style="margin-top: 15px;">
+  <div class="column is-two-thirds has-text-centered">
+    <figure>
+      <img src="./static/images_ours/image_net_table_1.png"
+           style="width: 80%; height: auto; margin-left:auto; margin-right:auto;"
+           alt="ImageNet results"/>
+    </figure>
+  </div>
+</div>
+
+
+<h4 class="title is-5" style="color: #012b62ca; margin-top: 30px;">Precision & Recall</h4>
+
+<p style="text-align: justify;">
+  The method expands recall while maintaining precision comparable to the baseline.
+  This balanced improvement mirrors the behavior observed on CIFAR-10,
+  confirming that conic real-pair supervision scales effectively to large-scale datasets.
+</p>
+
+<div class="columns is-centered" style="margin-top: 15px;">
+  <div class="column is-two-thirds has-text-centered">
+    <figure>
+      <img src="./static/images_ours/image_net_table_2.png"
+           style="width: 80%; height: auto; margin-left:auto; margin-right:auto;"
+           alt="ImageNet precision recall"/>
+    </figure>
+  </div>
+</div>
+
+
+<h4 class="title is-5" style="color: #012b62ca; margin-top: 30px;">Reconstruction & Perturbed Reconstruction</h4>
+
+<p style="text-align: justify;">
+  Balanced Conic Reflow further reduces reconstruction and perturbed reconstruction errors,
+  significantly shrinking the difference between real and fake samples.
+  This demonstrates improved stability around the real data manifold and reduced drift
+  during the reflow process.
+</p>
+
+<div class="columns is-centered" style="margin-top: 15px;">
+  <div class="column is-two-thirds has-text-centered">
+    <figure>
+      <img src="./static/images_ours/recon_error_imagenet.png"
+           style="width: 100%; height: auto; margin-left:auto; margin-right:auto;"
+           alt="ImageNet recon errors"/>
+    </figure>
+  </div>
+</div>
+
+
+<h4 class="title is-5" style="color: #012b62ca; margin-top: 30px;">Qualitative Reconstruction Robustness</h4>
+
+<p style="text-align: justify;">
+  Qualitative comparisons show that our method produces clearer and more stable reconstructions
+  under perturbations.
+  The inverted trajectories remain well aligned with the real data,
+  confirming stronger robustness than the original reflow model.
+</p>
+
+<div class="columns is-centered" style="margin-top: 15px;">
+  <div class="column is-two-thirds has-text-centered">
+    <figure>
+      <img src="./static/images_ours/recon_compare_imagenet.png"
+           style="width: 100%; height: auto; margin-left:auto; margin-right:auto;"
+           alt="ImageNet recon comparison"/>
+    </figure>
+  </div>
+</div>
+
+
+
+<!-- ====================== LSUN ====================== -->
+<h3 class="title is-4" style="color: #012b62ca; margin-top: 50px;">LSUN Bedroom 256×256</h3>
+<hr style="border-top: 1px solid #d0d0d0; margin-top: 5px; margin-bottom: 20px;">
+
+<p style="text-align: justify;">
+  Finally, we evaluate our method on LSUN Bedroom at a high resolution of 256×256.
+  Balanced Conic Rectified Flow continues to outperform the baseline,
+  producing sharper images with improved global structure and finer local details,
+  while using substantially fewer synthetic pairs.
+</p>
+
+<p style="text-align: justify;">
+  The method shows stronger few-step generation quality and maintains competitive performance
+  under adaptive-step solvers, demonstrating that the benefits of conic real-pair supervision
+  extend to high-resolution and complex indoor scenes.
+</p>
+
+<div class="columns vertical_center" style="margin-top: 15px;">
+  <div class="column is-half">
+    <img src="./static/images_ours/lsun_quality.png" style="width: 100%; height: auto;"
+         alt="LSUN quality"/>
+  </div>
+
+  <div class="column">
+    <img src="./static/images_ours/lsun_measurements.png" style="width: 100%; height: auto;"
+         alt="LSUN metrics"/>
+  </div>
+</div>
+
+<p style="text-align: justify; margin-top: 10px;">
+  These results show that Balanced Conic Rectified Flow scales reliably to larger resolutions
+  while maintaining its signature advantages: better sample quality, improved coverage,
+  and strong robustness — all with significantly fewer synthetic pairs than traditional reflow pipelines.
+</p>
+
+
+  </div>
+</section>
+
+
+<!-- ====================== STRAIGHTNESS RESULTS ====================== -->
+<section class="section">
+  <div class="container is-max-desktop">
+    <h2 class="title is-4" style="margin-bottom: -10px; color: #012b62ca;">
+      Straighter Flows: Curvature and IVD
+    </h2>
+    <hr class="thick-line">
+
+    <p style="text-align: justify;">
+      Beyond sample quality, Balanced Conic Rectified Flow improves the
+      <b>trajectory straightness</b> of the learned transport.
+      We track both curvature and Initial Velocity Delta (IVD) to assess how
+      smoothly and accurately the flow connects noise and data.
+    </p>
+
+    <p style="text-align: justify;">
+      The visualization below shows how curvature and IVD evolve during training.
+      Our method consistently achieves lower values than the original rectified flow,
+      indicating straighter and more stable trajectories even with fewer fake pairs.
+      The right-side trend further shows that adding an extra reflow step
+      (from 2-rectified to 3-rectified flow) continues to reduce curvature and IVD,
+      reinforcing the effectiveness of our training procedure.
+    </p>
+
+    <div class="columns vertical_center" style="margin-top: 20px;">
+      <div class="column is-full">
+        <figure style="text-align: center;">
+          <img src="./static/images_ours/curvature_ivd.png"
+               class="interpolation-image"
+               alt="Curvature and IVD comparisons"
+               style="width: 85%; height: auto;"/>
+        </figure>
+      </div>
+    </div>
+
+    <p style="text-align: justify; margin-top: 10px;">
+      Overall, these results show that Balanced Conic Rectified Flow not only improves
+      FID and recall, but also shapes the underlying vector field into a straighter,
+      more reliable transport map with better-preserved initial velocity directions.
+    </p>
+  </div>
+</section>
+
+
+<!-- ====================== RECONSTRUCTION MEASUREMENTS ======================
+<section class="section">
+  <div class="container is-max-desktop">
+    <h2 class="title is-4" style="margin-bottom: -10px; color: #012b62ca;">
+      Reconstruction-Based Measurements
+    </h2>
+    <hr class="thick-line">
+
+    <p style="text-align: justify;">
+      Beyond curvature and IVD, we further analyze how well the learned flow preserves the
+      real data distribution using reconstruction-based metrics:
+    </p>
+    <ul style="margin-left: 20px;">
+      <li><b>Reconstruction error</b> \(L_\text{recon}\) for real and fake samples.</li>
+      <li><b>Perturbed reconstruction error</b> \(L_\text{p-recon}(\varepsilon)\)
+          under conic noise perturbations.</li>
+      <li><b>Real–fake gaps</b> in both metrics, which directly measure distribution drift.</li>
+    </ul>
+
+    <div class="columns vertical_center" style="margin-top: 10px;">
       <div class="column is-two-sixths">
         <div class="columns">
           <div class="column">
             <figure>
-              <img src="./static/images_ours/vs_few.png" class="interpolation-image" alt="Comparison with a Few-shot Method"/>
+              <img src="./static/images_ours/recon_gap_plot.png"
+                   class="interpolation-image"
+                   alt="Reconstruction error gap comparison"/>
             </figure>
           </div>
-        </div>
-      </div>
-    </div>
-
-    <h3 class="title is-5" style="color: #012b62ca;">Qualitative Comparison with Supervised Methods</h3>
-    <div class="columns vertical_center">
-      <div class="column is-two-sixths">
-        <div class="columns">
-          <figure>
-            <img src="./static/images_ours/vs_sup.png" class="interpolation-image" alt="Comparison with Supervised Methods" width="1000"/>
-          </figure>
-        </div>
-      </div>
-    </div>
-
-    <h3 class="title is-5" style="color: #012b62ca;">Quantitative Results</h3>
-    <div class="columns vertical_center">
-      <div class="column is-two-sixths">
-        <div class="content">
-          <h4 class="title is-6" style="color: #012b62ca;">Quantitative Comparision with a Few-Shot Method</h4>
-          <img src="./static/images_ours/qual_few.png" class="qual-image-few" alt="Interpolate start reference image."/>
         </div>
       </div>
       <div class="column" style="border-left: 1px solid #012b62ca; padding-left: 40px;">
-        <h4 class="title is-6" style="color: #012b62ca;">Quantitative Comparison with Supervised Methods</h4>
-        <div class="columns is-centered">
-          <div class="column content">
-            <img src="./static/images_ours/qual_sup.png" class="qual-image-sup" alt="Interpolate start reference image."/>
-          </div>
-        </div>
-      </div>
+        <p style="text-align: justify;">
+          Under standard reflow, the reconstruction and perturbed reconstruction errors
+          of fake samples remain low, while those of real samples are significantly higher,
+          especially for larger perturbations. This leads to a large and growing
+          <b>real–fake gap</b>, revealing that the model prefers its generated distribution
+          over the target data distribution.
+          In contrast, Balanced Conic Rectified Flow:
+        </p>
+        <ul style="margin-left: 20px;">
+          <li>Reduces reconstruction errors for real samples.</li>
+          <li>Substantially decreases the real–fake gap in perturbed reconstruction.</li>
+          <li>Improves IVD simultaneously, indicating better one-step alignment.</li>
+        </ul>
     </div>
+    </div>
+
+    <p style="text-align: justify; margin-top: 20px;">
+      Altogether, these measurements show that our method <b>realigns the model toward
+      the true data distribution</b> not only in terms of sample quality but also from the
+      perspective of reconstruction stability and robustness to noise perturbations.
+    </p>
+  </div>
+</section> -->
+
+<!-- ====================== FINE-TUNING ====================== -->
+<section class="section">
+  <div class="container is-max-desktop">
+    <h2 class="title is-4" style="margin-bottom: -10px; color: #012b62ca;">Fine-Tuning with Real Pairs</h2>
+    <hr class="thick-line">
+
+    <p style="text-align: justify;">
+      Balanced Conic Rectified Flow can also be applied <b>as a fine-tuning method</b> for
+      existing rectified flow models. Rather than re-training from scratch, we refine a pretrained
+      model using a small number of real-pair conic reflow updates.
+      In our experiments, we fine-tune the official CIFAR-10 rectified flow checkpoints
+      provided by the original authors, using only <b>60,000 real pairs</b>.
+    </p>
+
+    <!-- ========== FIGURE (a) with adjustable width ========== -->
+    <figure style="margin-top: 15px; text-align: center;">
+      <img src="./static/images_ours/fine_tuning_1.png"
+           alt="Fine-tuning quality comparison (image quality)"
+           style="width: var(--ft-img-width-a, 60%); max-width: 100%; height: auto;"/>
+      <figcaption style="font-size: 0.9em; margin-top: 5px;">
+        (a) Image quality comparison between the original RF model and our fine-tuned model.
+      </figcaption>
+    </figure>
+
+    <p style="text-align: justify; margin-top: 20px;">
+      Even with such a small amount of additional supervision, fine-tuning noticeably improves
+      <b>1-step generation quality</b>, as shown in Figure (a). The model becomes more aligned
+      with the real data manifold and avoids the synthetic bias accumulated during standard reflow.
+    </p>
+
+    <!-- ========== FIGURE (b) with adjustable width ========== -->
+    <figure style="margin-top: 20px; text-align: center;">
+      <img src="./static/images_ours/fine_tuning_2.png"
+           alt="Fine-tuning effect on curvature, IVD, recon and p-recon gaps"
+           style="width: var(--ft-img-width-b, 60%); max-width: 100%; height: auto;"/>
+      <figcaption style="font-size: 0.9em; margin-top: 5px;">
+        (b) Fine-tuned models (2-RF and 3-RF) show lower curvature, lower IVD, and reduced
+        reconstruction gaps compared to the original models.
+      </figcaption>
+    </figure>
+
+    <p style="text-align: justify; margin-top: 20px;">
+      The impact of fine-tuning extends beyond image quality:
+      <ul style="margin-left: 20px; margin-top: 10px;">
+        <li><b>Straighter trajectories:</b> Both curvature and IVD decrease sharply,
+            indicating that the fine-tuned flow is more consistent and smooth.</li>
+        <li><b>Reduced bias toward fake samples:</b> Reconstruction and perturbed-reconstruction
+            errors for real and fake images become more similar, showing that the model no longer
+            overfits to self-generated samples.</li>
+        <li><b>Effective even for deeper reflows:</b> Improvements are consistent for
+            both 2-RF and 3-RF pretrained models.</li>
+      </ul>
+    </p>
+
+    <p style="text-align: justify; margin-top: 10px;">
+      These results demonstrate that our real-pair conic refinement serves as a practical
+      and lightweight upgrade to existing rectified flow models, improving both
+      <b>generation quality</b> and <b>trajectory straightness</b> with minimal additional cost.
+    </p>
   </div>
 </section>
 
 
+
+<!-- ====================== ABLATION STUDIES ====================== -->
 <section class="section">
   <div class="container is-max-desktop">
-    <h2 class="title is-4" style="margin-bottom: -10px; color: #012b62ca;">Applications</h2>
+
+    <h2 class="title is-4" style="margin-bottom: -10px; color: #012b62ca;">Ablation Studies</h2>
     <hr class="thick-line">
-    <h3 class="title is-5" style="color: #012b62ca;">Application 1 - Free-Form Image Manipulation</h3>
-    <p style="margin-bottom: 5px;">
-      We demonstrate the flexibility of our proposed method in enabling free-form image manipulation. 
-      Our approach highlights its capability of handling masks that differ significantly from typical training distributions, such as large pointy ears and corn head.
-    </p>
-    <div class="columns vertical_center">
-      <div class="column is-two-sixths">
-        <div class="columns">
-          <div class="column">
-            <figure>
-              <img src="./static/images_ours/Free-form.png"/>
-            </figure>
-          </div>
-        </div>
-      </div>
-    </div>
 
-    <h3 class="title is-5" style="color: #012b62ca;">Application 2 - Image Generation with Multiple Conditions</h3>
-    <p style="margin-bottom: 40px;">
-      To show the versatility of our method, we present images generated under various conditions of user sketch, HED and depth map.
+    <p style="text-align: justify;">
+      We analyze how each component of <b>Balanced Conic Rectified Flow</b>
+      contributes to its stability, geometry, and generation performance.
+      Our ablations focus on the role of <b>Slerp-based conic perturbations</b>
+      and the interaction between <b>real pairs</b> and <b>fake pairs</b> during reflow.
     </p>
-    <h4 class="title is-6" style="color: #012b62ca;">
-          AFHQ Cat Results with Sketch Conditions
-    </h4>
-    <div class="columns vertical_center">
-      <div class="column is-two-sixths">
-        <div class="columns">
-          <div class="column">
-            <figure>
-              <img src="./static/images_ours/sketch_cat.png" width="2000"/>
-            </figure>
-          </div>
-        </div>
-      </div>
-    </div>
-    <h4 class="title is-6" style="color: #012b62ca;">
-          LSUN Church Results with Sketch Conditions
-    </h4>
-    <div class="columns vertical_center">
-      <div class="column is-two-sixths">
-        <div class="columns">
-          <div class="column">
-            <figure>
-              <img src="./static/images_ours/sketch_church.png" width="2000"/>
-            </figure>
-          </div>
-        </div>
-      </div>
-    </div>
-    <h4 class="title is-6" style="color: #012b62ca;">
-          FFHQ Results with HED Conditions
-    </h4>
-    <div class="columns vertical_center">
-      <div class="column is-two-sixths">
-        <div class="columns">
-          <div class="column">
-            <figure>
-              <img src="./static/images_ours/ffhq_hed.png" width="2000"/>
-            </figure>
-          </div>
-        </div>
-      </div>
-    </div>
-    <h4 class="title is-6" style="color: #012b62ca;">
-          LSUN Bedroom Results with Depth Conditions
-    </h4>
-    <div class="columns vertical_center">
-      <div class="column is-two-sixths">
-        <div class="columns">
-          <div class="column">
-            <figure>
-              <img src="./static/images_ours/bedroom_depth.png" width="2000"/>
-            </figure>
-          </div>
-        </div>
-      </div>
-    </div>
 
-    <h3 class="title is-5" style="color: #012b62ca;">Application 3 - Exemplar-Guided Image Generation</h3>
-    <p style="margin-bottom: 5px;">
-      Beyond the specified conditions, our model produces an output image that has a similar structure to a provided sample. 
-      The process can be done by obtaining the proxy mask of the inverted provided sample.
+    <!-- ======================= Slerp Pattern ======================= -->
+    <figure style="margin-top: 25px; text-align: center;">
+      <img src="./static/images_ours/slerp_pattern_table.png"
+           alt="Slerp noise pattern ablation"
+           style="width: var(--ab-img-width-1, 80%); max-width: 100%; height: auto;"/>
+    </figure>
+
+    <p style="text-align: justify; margin-top: 15px;">
+      We compare three perturbation strategies around the inverse noise:
+      linear interpolation, Gaussian perturbations, and our Slerp-based conic noise.
+      Linear interpolation alters the norm and leaves the hypersphere,
+      while naive Gaussian noise ignores the angular structure between directions.
+      In contrast, <b>Slerp preserves the norm</b> and smoothly interpolates angles,
+      producing <b>consistent and geometry-aware conic perturbations</b>.
+      Empirically, the Slerp pattern yields lower curvature, lower IVD,
+      and a smaller reconstruction gap between real and fake samples.
     </p>
-    <div class="columns vertical_center">
-      <div class="column is-two-sixths">
-        <div class="columns">
-          <div class="column">
-            <figure>
-              <img src="./static/images_ours/exemplarpng.png"/>
-            </figure>
-          </div>
-        </div>
-      </div>
-    </div>
+
+    <!-- ======================= Real / Fake / Slerp ======================= -->
+    <figure style="margin-top: 40px; text-align: center;">
+      <img src="./static/images_ours/ablation_table_2.png"
+           alt="Real vs Real+Fake vs Real+Fake+Slerp ablation"
+           style="width: var(--ab-img-width-2, 80%); max-width: 100%; height: auto;"/>
+    </figure>
+
+    <p style="text-align: justify; margin-top: 15px;">
+      We also examine how the flow behaves when trained with different combinations
+      of real and fake pairs. Real-only supervision reduces drift toward synthetic samples
+      but can overfit to the limited inverse dataset. Mixing real and fake pairs improves
+      diversity, yet without structured perturbations the geometry remains unstable.
+    </p>
+
+    <p style="text-align: justify; margin-top: 8px;">
+      The full configuration—<b>real pairs + fake pairs + Slerp-based perturbations</b>—
+      produces the most stable and effective flow: strong anchoring to real data,
+      broad coverage from fake pairs, and consistent geometric regularization.
+      This combination achieves the best generation quality, highest recall, and the most
+      stable curvature and IVD across datasets.
+    </p>
+
+    <p style="text-align: justify; margin-top: 15px;">
+      Overall, these ablations confirm that each component of Balanced Conic Rectified Flow
+      plays a distinct and essential role in mitigating distribution drift and producing
+      high-quality, straight trajectories.
+    </p>
 
   </div>
 </section>
